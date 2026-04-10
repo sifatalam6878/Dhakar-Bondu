@@ -1,0 +1,147 @@
+# Friend of Dhaka Dwellers — Product Plan
+
+
+
+
+USE FREE APIs
+---
+
+## 🧭 Overview
+
+**"Dhakar Bondhu"** — A conversational AI agent web app built for the everyday Dhaka resident. It accepts text and voice input, connects to live data tools, and responds in text and voice — in Bangla and English.
+
+---
+
+## 🏗️ Core Architecture
+
+**Interface:** Chat-based web app (mobile-first)
+**Input:** Text + Voice (STT)
+**Output:** Text + Voice (TTS)
+**Language:** Bangla + English (auto-detect)
+**Modes:** Three distinct agent modes + a Home/General chat mode
+
+---
+
+## Mode 1 — 🚌 Jatra Bondhu *(Travel Companion)*
+
+> *"Where are you going today?"*
+
+### Trigger
+User mentions travel, a destination, or asks "কীভাবে যাবো" / "how do I get to..."
+
+### Input Collection
+- **Current Location** — GPS auto-detect or manual input
+- **Destination** — Text / Voice / Map pin
+- **Travel Time** — Now or scheduled?
+- **Preferred Transport** — Bus, CNG, Rickshaw, Ride-share, Walking
+
+### Tool Pipeline (runs in parallel)
+| Tool | Data Fetched |
+|---|---|
+| Google Maps API | Route, distance, ETA, alternative routes |
+| Traffic API | Live congestion, road closures |
+|| Current weather + 3-hour forecast |
+| AQI API Weather API  | Air quality on the route |
+| Web Search | Recent news — accidents, hartals, VIP movements, waterlogging reports |
+| Social Media Trends | Twitter/Facebook buzz about the area or route |
+
+### Final Response Includes
+- ✅ Best route + 1–2 alternatives
+- 🚦 Current traffic condition
+- 🌧️ Rain/flood risk + waterlogging warnings
+- 😷 AQI advisory for the journey
+- 📰 Safety flags from recent news
+- 🚌 Estimated transport costs (bus / CNG / Uber/Pathao)
+- ⏱️ Realistic travel time given conditions
+- 💬 Plain-language summary in Bangla/English
+
+---
+
+## Mode 2 — 🆘 Bipoder Bondhu *(Emergency Companion)*
+
+> *"I need help — right now."*
+
+### Trigger
+Keywords: accident, fire, sick, robbery, danger, help, বিপদ, সাহায্য, etc.
+
+### Step 1 — Situation Identification
+AI classifies emergency type:
+- Medical 🏥
+- Crime / Safety 🚨
+- Fire 🔥
+- Accident 🚗
+- Mental Health 💙
+- Natural Disaster 🌊
+
+### Step 2 — Immediate Action
+- Displays **emergency numbers** instantly (999, 199, fire, ambulance, RAB)
+- Pulls **nearest relevant facility** (hospital, police station, fire station) via Google Maps
+- Checks **user's saved emergency contacts** → offers to notify them
+
+### Step 3 — Smart Situation Report Generator
+AI formats the incident into a clear, structured message appropriate for:
+- 👮 **Police** — who, what, where, when, witness details
+- 🏥 **Doctors / Paramedics** — symptoms, timeline, patient state
+- 🚒 **Fire Department** — location, scale, people involved
+- 👨‍👩‍👧 **Family / Contacts** — simplified human-readable summary
+
+User can **share or read aloud** this formatted report instantly.
+
+### Step 4 — Ongoing Guidance
+Step-by-step calm instructions while help is on the way (first aid, safety positioning, etc.)
+
+---
+
+## Mode 3 — 🌿 Shastho Bondhu *(Health & Food Companion)*
+
+> *"Is this safe to eat? Is today's air safe to breathe?"*
+
+### Sub-Feature A — Daily Air & Environment Update
+- Morning push summary: AQI, pollution level, heat index, UV index
+- Advice: should you wear a mask today? safe for children/elderly?
+- Sources: AQI APIs (IQAir / WAQI), weather API, local news
+
+### Sub-Feature B — Visual Food Safety Analyzer
+- User takes a **photo of food** or their **surroundings** (street food stall, restaurant, market)
+- AI analyzes:
+  - Food appearance — signs of spoilage, hygiene concerns
+  - Stall/environment cleanliness from image context
+  - Cross-references with **recent adulteration news** (web search)
+  - Cross-references **social media reports** about that food type or area
+- Returns a **Safety Score** + explanation + recommendation
+
+### Sub-Feature C — Adulteration & Food News Feed
+- Aggregated from news sources + social media
+- "Formalin in mangoes reported in Kawran Bazar this week" type alerts
+- Proactive push alerts for high-risk items seasonally
+
+---
+
+## 🔧 General Chat Mode — Dhakar Bondhu Base
+When no mode is triggered, the agent acts as a helpful general assistant with Dhaka context — local knowledge, language support, everyday queries.
+
+--
+
+
+
+## 🗺️ User Flow Summary
+
+```
+Open App
+   │
+   ├─ Voice/Text Input
+   │
+   ├─ AI detects intent
+   │     ├─ Travel → Jatra Bondhu Mode
+   │     ├─ Emergency → Bipoder Bondhu Mode
+   │     ├─ Health/Food → Shastho Bondhu Mode
+   │     └─ General → Base Chat
+   │
+   └─ Parallel tool calls → Synthesized response → Text + Voice output
+```
+
+---
+
+## 🌟 Unique Value Proposition
+
+This isn't a generic chatbot — it's a **hyperlocal, context-aware life assistant** built specifically for the realities of Dhaka: unpredictable traffic, waterlogging, food safety fears, air pollution, and emergency response gaps. It speaks the language

@@ -1,0 +1,487 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Dhakar Bondhu API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: openai
+    description: OpenAI AI chat, image, and audio operations
+  - name: weather
+    description: Weather and environment data
+  - name: emergency
+    description: Emergency services and guidance
+  - name: search
+    description: Web search
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /openai/conversations:
+    get:
+      operationId: listOpenaiConversations
+      tags: [openai]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiConversation"
+    post:
+      operationId: createOpenaiConversation
+      tags: [openai]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOpenaiConversationBody"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversation"
+
+  /openai/conversations/{id}:
+    get:
+      operationId: getOpenaiConversation
+      tags: [openai]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+    delete:
+      operationId: deleteOpenaiConversation
+      tags: [openai]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+
+  /openai/conversations/{id}/messages:
+    get:
+      operationId: listOpenaiMessages
+      tags: [openai]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiMessage"
+    post:
+      operationId: sendOpenaiMessage
+      tags: [openai]
+      summary: Send a text message and receive a streaming text response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendOpenaiMessageBody"
+      responses:
+        "200":
+          description: SSE stream of assistant text chunks
+          content:
+            text/event-stream: {}
+
+  /openai/conversations/{id}/voice-messages:
+    post:
+      operationId: sendOpenaiVoiceMessage
+      tags: [openai]
+      summary: Send audio and receive a streaming voice response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendOpenaiVoiceMessageBody"
+      responses:
+        "200":
+          description: SSE stream of transcript and audio chunks
+          content:
+            text/event-stream: {}
+
+  /weather/current:
+    get:
+      operationId: getWeather
+      tags: [weather]
+      summary: Get current weather and AQI for Dhaka
+      responses:
+        "200":
+          description: Current weather and AQI data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherData"
+
+  /emergency/numbers:
+    get:
+      operationId: getEmergencyNumbers
+      tags: [emergency]
+      summary: Get Bangladesh emergency contact numbers
+      responses:
+        "200":
+          description: Emergency numbers by category
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmergencyNumber"
+
+  /search:
+    get:
+      operationId: webSearch
+      tags: [search]
+      summary: Search the web for information
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Search query
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResults"
+
+  /geocode:
+    get:
+      operationId: geocodeLocation
+      tags: [search]
+      summary: Geocode a location name to coordinates
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Location name or address
+      responses:
+        "200":
+          description: Geocoding results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GeoLocation"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    OpenaiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        mode:
+          type: string
+          description: "Agent mode: general, travel, emergency, health"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - mode
+        - createdAt
+        - updatedAt
+
+    OpenaiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+
+    CreateOpenaiConversationBody:
+      type: object
+      properties:
+        title:
+          type: string
+        mode:
+          type: string
+          description: "Agent mode: general, travel, emergency, health"
+      required:
+        - title
+        - mode
+
+    SendOpenaiMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+        language:
+          type: string
+          description: "Language: en or bn"
+      required:
+        - content
+
+    SendOpenaiVoiceMessageBody:
+      type: object
+      properties:
+        audio:
+          type: string
+          description: Base64-encoded audio data
+      required:
+        - audio
+
+    OpenaiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        mode:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenaiMessage"
+      required:
+        - id
+        - title
+        - mode
+        - createdAt
+        - updatedAt
+        - messages
+
+    OpenaiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    WeatherData:
+      type: object
+      properties:
+        temperature:
+          type: number
+          description: Temperature in Celsius
+        feelsLike:
+          type: number
+        humidity:
+          type: number
+        description:
+          type: string
+        icon:
+          type: string
+        windSpeed:
+          type: number
+        aqi:
+          type: ["integer", "null"]
+          description: Air Quality Index
+        aqiCategory:
+          type: ["string", "null"]
+          description: "AQI category: Good, Moderate, Unhealthy, etc."
+        uvIndex:
+          type: ["number", "null"]
+        heatIndex:
+          type: ["number", "null"]
+        rainWarning:
+          type: boolean
+        maskRecommended:
+          type: boolean
+        city:
+          type: string
+        precipitation:
+          type: ["number", "null"]
+          description: Precipitation in mm
+        windDirection:
+          type: ["number", "null"]
+          description: Wind direction in degrees
+      required:
+        - temperature
+        - feelsLike
+        - humidity
+        - description
+        - icon
+        - windSpeed
+        - aqi
+        - aqiCategory
+        - uvIndex
+        - heatIndex
+        - rainWarning
+        - maskRecommended
+        - city
+        - precipitation
+        - windDirection
+
+    EmergencyNumber:
+      type: object
+      properties:
+        category:
+          type: string
+        name:
+          type: string
+        number:
+          type: string
+        description:
+          type: string
+      required:
+        - category
+        - name
+        - number
+        - description
+
+    SearchResult:
+      type: object
+      properties:
+        title:
+          type: string
+        snippet:
+          type: string
+        url:
+          type: ["string", "null"]
+        source:
+          type: string
+      required:
+        - title
+        - snippet
+        - source
+
+    SearchResults:
+      type: object
+      properties:
+        query:
+          type: string
+        answer:
+          type: ["string", "null"]
+          description: Instant answer if available
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchResult"
+      required:
+        - query
+        - results
+
+    GeoLocation:
+      type: object
+      properties:
+        displayName:
+          type: string
+        lat:
+          type: number
+        lon:
+          type: number
+        type:
+          type: string
+      required:
+        - displayName
+        - lat
+        - lon
+        - type
