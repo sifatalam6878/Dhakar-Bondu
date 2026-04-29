@@ -34,7 +34,7 @@ Dhakar Bondhu operates through an intelligent intent-detection system that route
 
 ---
 
-## 🛠️ Proposed Tech Stack
+## 🛠️ Tech Stack
 
 * **Frontend:** Next.js (React), Tailwind CSS (Mobile-first design)
 * **Backend:** Node.js / Python (FastAPI)
